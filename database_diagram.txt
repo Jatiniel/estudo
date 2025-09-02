@@ -1,0 +1,165 @@
+DATABASE DIAGRAM - E-COMMERCE STUDY PROJECT
+==========================================
+
+ENTITY RELATIONSHIP DIAGRAM (ERD)
+
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│                                    USERS                                            │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│ • id (PK) - SERIAL                                                                  │
+│ • username - VARCHAR(50) UNIQUE                                                     │
+│ • email - VARCHAR(100) UNIQUE                                                       │
+│ • password_hash - VARCHAR(255)                                                      │
+│ • first_name - VARCHAR(50)                                                          │
+│ • last_name - VARCHAR(50)                                                           │
+│ • created_at - TIMESTAMP                                                            │
+│ • updated_at - TIMESTAMP                                                            │
+│ • is_active - BOOLEAN                                                               │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+             │                    │                    │
+             │ 1                  │ 1                  │ 1
+             │                    │                    │
+             ▼ M                  ▼ M                  ▼ M
+┌──────────────────────┐ ┌──────────────────────┐ ┌──────────────────────┐
+│      ORDERS          │ │    SHOPPING_CART     │ │      REVIEWS         │
+├──────────────────────┤ ├──────────────────────┤ ├──────────────────────┤
+│ • id (PK) - SERIAL   │ │ • id (PK) - SERIAL   │ │ • id (PK) - SERIAL   │
+│ • user_id (FK)       │ │ • user_id (FK)       │ │ • user_id (FK)       │
+│ • total_amount       │ │ • product_id (FK)    │ │ • product_id (FK)    │
+│ • status             │ │ • quantity           │ │ • rating             │
+│ • shipping_address   │ │ • created_at         │ │ • comment            │
+│ • billing_address    │ │ • updated_at         │ │ • created_at         │
+│ • created_at         │ └──────────────────────┘ │ • updated_at         │
+│ • updated_at         │                          └──────────────────────┘
+└──────────────────────┘                                     │
+             │                                               │
+             │ 1                                             │
+             │                                               │
+             ▼ M                                             │
+┌──────────────────────┐                                     │
+│    ORDER_ITEMS       │                                     │
+├──────────────────────┤                                     │
+│ • id (PK) - SERIAL   │                                     │
+│ • order_id (FK)      │                                     │
+│ • product_id (FK)    │                                     │
+│ • quantity           │                                     │
+│ • unit_price         │                                     │
+│ • total_price        │                                     │
+│ • created_at         │                                     │
+└──────────────────────┘                                     │
+             │                                               │
+             │                                               │
+             │ M                                             │ M
+             │                                               │
+             ▼ 1                                             ▼ 1
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│                                  PRODUCTS                                           │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│ • id (PK) - SERIAL                                                                  │
+│ • name - VARCHAR(200)                                                               │
+│ • description - TEXT                                                                │
+│ • price - DECIMAL(10,2)                                                             │
+│ • stock_quantity - INTEGER                                                          │
+│ • category_id (FK)                                                                  │
+│ • sku - VARCHAR(100) UNIQUE                                                         │
+│ • created_at - TIMESTAMP                                                            │
+│ • updated_at - TIMESTAMP                                                            │
+│ • is_active - BOOLEAN                                                               │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+                                       │
+                                       │ M
+                                       │
+                                       ▼ 1
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│                                CATEGORIES                                           │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│ • id (PK) - SERIAL                                                                  │
+│ • name - VARCHAR(100)                                                               │
+│ • description - TEXT                                                                │
+│ • parent_id (FK) - Self-referencing                                                 │
+│ • created_at - TIMESTAMP                                                            │
+│ • is_active - BOOLEAN                                                               │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+                                       │
+                                       │ Self-referencing
+                                       │ (parent-child)
+                                       └─────────────────┐
+                                                        │
+                                                        ▼
+
+
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│                              USER_SESSIONS                                          │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│ • id (PK) - SERIAL                                                                  │
+│ • user_id (FK)                                                                      │
+│ • session_token - VARCHAR(255) UNIQUE                                               │
+│ • expires_at - TIMESTAMP                                                            │
+│ • created_at - TIMESTAMP                                                            │
+│ • ip_address - INET                                                                 │
+│ • user_agent - TEXT                                                                 │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+                                       │
+                                       │ M
+                                       │
+                                       ▼ 1
+                              (back to USERS)
+
+
+RELATIONSHIPS SUMMARY:
+=====================
+
+1. USERS (1) → ORDERS (M)
+   - One user can have multiple orders
+   
+2. USERS (1) → SHOPPING_CART (M)
+   - One user can have multiple items in cart
+   
+3. USERS (1) → REVIEWS (M)
+   - One user can write multiple reviews
+   
+4. USERS (1) → USER_SESSIONS (M)
+   - One user can have multiple active sessions
+   
+5. PRODUCTS (1) → ORDER_ITEMS (M)
+   - One product can appear in multiple order items
+   
+6. PRODUCTS (1) → SHOPPING_CART (M)
+   - One product can be in multiple shopping carts
+   
+7. PRODUCTS (1) → REVIEWS (M)
+   - One product can have multiple reviews
+   
+8. CATEGORIES (1) → PRODUCTS (M)
+   - One category can contain multiple products
+   
+9. CATEGORIES (1) → CATEGORIES (M) [Self-referencing]
+   - Categories can have subcategories
+   
+10. ORDERS (1) → ORDER_ITEMS (M)
+    - One order can contain multiple items
+
+UNIQUE CONSTRAINTS:
+==================
+- users.username
+- users.email
+- products.sku
+- user_sessions.session_token
+- reviews(user_id, product_id) - One review per user per product
+- shopping_cart(user_id, product_id) - One cart entry per user per product
+
+INDEXES:
+========
+- idx_users_email
+- idx_users_username
+- idx_products_category
+- idx_products_sku
+- idx_orders_user
+- idx_orders_status
+- idx_order_items_order
+- idx_order_items_product
+- idx_reviews_product
+- idx_reviews_user
+- idx_shopping_cart_user
+- idx_user_sessions_token
+- idx_user_sessions_user
